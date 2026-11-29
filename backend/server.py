@@ -4637,7 +4637,7 @@ async def generate_ai_insights(inp: ProjectInputs, result: Dict[str, Any]) -> Di
 def _fallback_insights(inp: ProjectInputs, result: Dict[str, Any]) -> Dict[str, Any]:
     return {
         "assumptions": [
-            "All dimensions in mm, all costs in USD",
+            "All dimensions in metres (m), all costs in USD",
             "Rates are inclusive of basic taxes (excl. VAT)",
             "Design basis as per Eurocodes & local standards",
             "Concept level quantities",
@@ -4645,7 +4645,6 @@ def _fallback_insights(inp: ProjectInputs, result: Dict[str, Any]) -> Dict[str, 
             "Excludes statutory approvals & financing cost",
         ],
         "risks": [
-            "Steel price volatility in Europe",
             "Utility equipment lead time",
             "Environmental compliance escalation",
             "Import duty / logistics impact",
