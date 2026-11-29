@@ -724,7 +724,7 @@ export default function Estimator({ initialView = "new-estimate" }) {
               data-testid={TID.unitSelect}
               className="h-9 w-[130px] flex items-center justify-center rounded-md border border-slate-200 bg-white px-3 text-xs text-slate-700"
             >
-              Base Unit: m
+              Base Unit: meters (m)
             </div>
 
             <div
@@ -798,7 +798,7 @@ export default function Estimator({ initialView = "new-estimate" }) {
             variant="outline"
             size="sm"
             onClick={onSave}
-            disabled={!result || loading || savedEstimateCount === null || savedEstimateCount >= 50}
+            disabled={!result || loading || savedEstimateCount >= 50}
           >
             {savedEstimateCount >= 50 ? "Estimate limit reached" : "Save to Estimates"}
           </Button>
