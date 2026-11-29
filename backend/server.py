@@ -4639,7 +4639,7 @@ def _fallback_insights(inp: ProjectInputs, result: Dict[str, Any]) -> Dict[str, 
         "assumptions": [
             "All dimensions in metres (m), all costs in USD",
             "Rates are inclusive of basic taxes (excl. VAT)",
-            "Design basis as per Eurocodes & local standards",
+            "Design basis as per applicable international and local standards",
             "Concept level quantities",
             "No night shift considered",
             "Excludes statutory approvals & financing cost",
