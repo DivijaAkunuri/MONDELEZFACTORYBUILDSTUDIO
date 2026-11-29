@@ -4874,14 +4874,17 @@ async def location_lookup(city: str):
 
 
 
-@api_router.delete("/estimator/{est_id}")
-async def delete_estimate(est_id: str):
-    result = await db.estimates.delete_one({"id": est_id})
+@api_router.get("/estimator/{est_id}")
+async def get_saved_estimate(est_id: str):
+    estimate = await db.estimates.find_one(
+        {"id": est_id},
+        {"_id": 0}
+    )
 
-    if result.deleted_count == 0:
+    if not estimate:
         raise HTTPException(404, "Estimate not found")
 
-    return {"message": "Estimate deleted"}
+    return estimate
 
 
 app.include_router(api_router)

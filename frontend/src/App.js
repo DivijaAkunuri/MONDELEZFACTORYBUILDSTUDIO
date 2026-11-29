@@ -54,7 +54,7 @@ function App() {
           <Route path="/compare" element={<CompareOptions />} />
 
           <Route
-            path="/my-estimates"
+            path="/saved-estimates"
             element={<MyEstimates />}
           />
         </Routes>
