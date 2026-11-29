@@ -42,6 +42,20 @@ export async function saveEstimate(inputs, result) {
   });
   return data;
 }
+export async function getSavedEstimates() {
+  const { data } = await api.get("/estimator/list");
+  return data;
+}
+
+export async function getSavedEstimate(id) {
+  const { data } = await api.get(`/estimator/${id}`);
+  return data;
+}
+
+export async function deleteSavedEstimate(id) {
+  const { data } = await api.delete(`/estimator/${id}`);
+  return data;
+}
 
 export async function lookupLocation(city) {
   const { data } = await api.get("/estimator/location-lookup", {

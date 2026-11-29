@@ -10,6 +10,7 @@ import {
   GitCompareArrows,
   FileOutput,
   Database,
+  FolderOpen,
 } from "lucide-react";
 import { TID } from "@/constants/testIds";
 
@@ -22,6 +23,7 @@ const items = [
   { key: "compare", label: "Compare Options", icon: GitCompareArrows, path: "/compare" },
   { key: "reports", label: "Reports & Export", icon: FileOutput, path: "/reports" },
   { key: "rates", label: "Rate Database", icon: Database, path: "/rates" },
+  { key: "saved-estimates", label: "Saved Estimates", icon: FolderOpen, path: "/saved-estimates" },
 ];
 
 export default function Sidebar({

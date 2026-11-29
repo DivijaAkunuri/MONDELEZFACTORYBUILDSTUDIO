@@ -8,6 +8,7 @@ import InfraExternal from "@/pages/InfraExternal";
 import UtilitiesProcess from "@/pages/UtilitiesProcess";
 import ReportsExport from "@/pages/ReportsExport";
 import CompareOptions from "@/pages/CompareOptions";
+import MyEstimates from "@/pages/MyEstimates";
 
 function App() {
   return (
@@ -51,6 +52,11 @@ function App() {
 
 
           <Route path="/compare" element={<CompareOptions />} />
+
+          <Route
+            path="/my-estimates"
+            element={<MyEstimates />}
+          />
         </Routes>
       </BrowserRouter>
 

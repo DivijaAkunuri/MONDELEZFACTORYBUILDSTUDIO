@@ -4799,11 +4799,23 @@ async def calculate_fast(inp: ProjectInputs):
 async def save_estimate(payload: Dict[str, Any]):
     inputs = payload.get("inputs")
     result = payload.get("result")
+
     if not inputs or not result:
         raise HTTPException(400, "inputs and result required")
+
+    estimate_count = await db.estimates.count_documents({})
+
+    if estimate_count >= 50:
+        raise HTTPException(
+            status_code=409,
+            detail="You have reached the limit of 50 saved estimates. Please delete an estimate before saving another."
+        )
+
     est = Estimate(inputs=inputs, result=result)
     doc = est.model_dump()
+
     await db.estimates.insert_one(doc)
+
     return {"id": est.id, "created_at": est.created_at}
 
 
@@ -4862,12 +4874,14 @@ async def location_lookup(city: str):
 
 
 
-@api_router.get("/estimator/{est_id}")
-async def get_estimate(est_id: str):
-    doc = await db.estimates.find_one({"id": est_id}, {"_id": 0})
-    if not doc:
-        raise HTTPException(404, "not found")
-    return doc
+@api_router.delete("/estimator/{est_id}")
+async def delete_estimate(est_id: str):
+    result = await db.estimates.delete_one({"id": est_id})
+
+    if result.deleted_count == 0:
+        raise HTTPException(404, "Estimate not found")
+
+    return {"message": "Estimate deleted"}
 
 
 app.include_router(api_router)

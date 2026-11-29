@@ -39,6 +39,8 @@ import {
   getReference,
   calculateFast,
   getInsights,
+  saveEstimate,
+  getSavedEstimates,
 } from "@/lib/api";
 
 import { fmtMoney, fmtNumber } from "@/lib/format";
@@ -329,9 +331,36 @@ export default function Estimator({ initialView = "new-estimate" }) {
   });
 
   const [loading, setLoading] = React.useState(false);
+  const [savedEstimateCount, setSavedEstimateCount] = React.useState(null);
   const [step, setStep] = React.useState(initialView === "dashboard" ? 5 : 0);
   const [activeTab, setActiveTab] = React.useState("breakdown");
   const [editOpen, setEditOpen] = React.useState(false);
+
+  React.useEffect(() => {
+    let cancelled = false;
+
+    async function loadSavedEstimateCount() {
+      try {
+        const data = await getSavedEstimates();
+
+        if (!cancelled) {
+          setSavedEstimateCount(Array.isArray(data) ? data.length : 0);
+        }
+      } catch (error) {
+        console.warn("Could not load saved estimate count:", error);
+
+        if (!cancelled) {
+          setSavedEstimateCount(null);
+        }
+      }
+    }
+
+    loadSavedEstimateCount();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const isFirstInputsChange = React.useRef(true);
   const recalcTimer = React.useRef(null);
@@ -566,20 +595,29 @@ export default function Estimator({ initialView = "new-estimate" }) {
      SAVE PROJECT
   ----------------------------------------------------- */
 
-  function onSave() {
+  async function onSave() {
     if (!result) {
       toast.error("Calculate a successful estimate before saving.");
       return;
     }
 
-    navigate("/reports", {
-      state: {
-        result,
-        inputs,
-        currency: "USD",
-        autoPrint: true,
-      },
-    });
+    if (savedEstimateCount === null) {
+      toast.error("Could not verify saved estimates. Please refresh and try again.");
+      return;
+    }
+
+    if (savedEstimateCount >= 50) {
+      toast.error("My Estimates is full. Delete an estimate before saving another.");
+      return;
+    }
+
+    try {
+      await saveEstimate(inputs, result);
+      setSavedEstimateCount((count) => count + 1);
+      toast.success("Estimate saved to My Estimates.");
+    } catch (error) {
+      toast.error(getReadableError(error));
+    }
   }
 
   /* -----------------------------------------------------
@@ -754,6 +792,15 @@ export default function Estimator({ initialView = "new-estimate" }) {
           >
             <GitCompareArrows className="w-3.5 h-3.5 mr-1.5" />
             Compare
+          </Button>
+
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={onSave}
+            disabled={!result || loading || savedEstimateCount === null || savedEstimateCount >= 50}
+          >
+            {savedEstimateCount >= 50 ? "Estimate limit reached" : "Save to Estimates"}
           </Button>
 
           <Button
