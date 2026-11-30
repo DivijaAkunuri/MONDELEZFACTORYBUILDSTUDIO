@@ -724,7 +724,7 @@ export default function Estimator({ initialView = "new-estimate" }) {
               data-testid={TID.unitSelect}
               className="h-9 w-[130px] flex items-center justify-center rounded-md border border-slate-200 bg-white px-3 text-xs text-slate-700"
             >
-              Base Unit: meters (m)
+              Base Unit: meters
             </div>
 
             <div
