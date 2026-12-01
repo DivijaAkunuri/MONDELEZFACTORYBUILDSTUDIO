@@ -2397,6 +2397,7 @@ from fastapi.responses import JSONResponse
 from dotenv import load_dotenv
 from numpy import minimum
 from starlette.middleware.cors import CORSMiddleware
+from fastapi.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 from location_data import lookup_city_location
 import os
@@ -2437,18 +2438,18 @@ app = FastAPI()
 origins = [
     "http://localhost:3000",
     "https://constructionestimator.vercel.app",
-    "https://constructionestimator-virid.vercel.app",
 ]
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origins,
-    allow_origin_regex=r"^https://constructionestimator-[a-z0-9-]+-divijaakunuri\.vercel\.app$",
+    allow_origin_regex=r"^https://constructionestimator.*\.vercel\.app$",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 api_router = APIRouter(prefix="/api")
+app.include_router(api_router)
 # ---------- Models ----------
 class ProjectInputs(BaseModel):
     model_config = ConfigDict(extra="allow")
