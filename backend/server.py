@@ -2430,6 +2430,12 @@ ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
 
 mongo_url = os.environ['MONGO_URL']
+from urllib.parse import urlparse
+
+parsed = urlparse(mongo_url)
+print("Mongo username:", parsed.username)
+print("Mongo host:", parsed.hostname)
+print("Mongo authSource:", parsed.query)
 client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
 
