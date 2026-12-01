@@ -2430,12 +2430,15 @@ ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
 
 mongo_url = os.environ['MONGO_URL']
-from urllib.parse import urlparse
+from urllib.parse import urlparse, parse_qs
 
 parsed = urlparse(mongo_url)
-print("Mongo username:", parsed.username)
-print("Mongo host:", parsed.hostname)
-print("Mongo authSource:", parsed.query)
+print("MONGO_RUNTIME_USER:", parsed.username)
+print("MONGO_RUNTIME_HOST:", parsed.hostname)
+print(
+    "MONGO_RUNTIME_AUTH_SOURCE:",
+    parse_qs(parsed.query).get("authSource", ["(default)"])[0]
+)
 client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
 
@@ -2449,7 +2452,7 @@ origins = [
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origins,
-    allow_origin_regex=r"^https://constructionestimator.*\.vercel\.app$",
+    allow_origin_regex=r"^https://.*\.vercel\.app$",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
