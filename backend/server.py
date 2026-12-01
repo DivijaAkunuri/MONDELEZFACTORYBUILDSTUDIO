@@ -2396,7 +2396,6 @@ from fastapi import FastAPI, APIRouter, HTTPException
 from fastapi.responses import JSONResponse
 from dotenv import load_dotenv
 from numpy import minimum
-from starlette.middleware.cors import CORSMiddleware
 from fastapi.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 from location_data import lookup_city_location
@@ -4888,16 +4887,26 @@ async def get_saved_estimate(est_id: str):
 
     return estimate
 
+@api_router.delete("/estimator/{est_id}")
+async def delete_saved_estimate(est_id: str):
+    result = await db.estimates.delete_one({"id": est_id})
+
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Estimate not found")
+
+    return {"deleted": True, "id": est_id}
+
 
 app.include_router(api_router)
 
-logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+)
 
 @app.on_event("shutdown")
 async def shutdown_db_client():
     client.close()
-    
-app.include_router(api_router)
 
 app = CORSMiddleware(
     app=app,
@@ -4914,7 +4923,3 @@ app = CORSMiddleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-    
-
-    
