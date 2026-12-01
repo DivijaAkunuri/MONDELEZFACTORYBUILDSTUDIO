@@ -2406,8 +2406,10 @@ import json
 import re
 import uuid
 import asyncio
+import hashlib
 import math
 from pathlib import Path
+from urllib.parse import urlparse, parse_qs
 from typing import List, Optional, Dict,Any,Tuple
 from datetime import datetime, timezone
 from pydantic import BaseModel, Field, ConfigDict, model_validator
@@ -2429,22 +2431,14 @@ from rate_data import (
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
 
-mongo_url = os.environ['MONGO_URL']
-from urllib.parse import urlparse, parse_qs
+mongo_url = os.environ["MONGO_URL"]
 
 parsed = urlparse(mongo_url)
-import hashlib
-
-password_fingerprint = hashlib.sha256(
-    (parsed.password or "").encode()
-).hexdigest()[:12]
-
-print("MONGO_PASSWORD_FINGERPRINT:", password_fingerprint)
 print("MONGO_RUNTIME_USER:", parsed.username)
 print("MONGO_RUNTIME_HOST:", parsed.hostname)
 print(
     "MONGO_RUNTIME_AUTH_SOURCE:",
-    parse_qs(parsed.query).get("authSource", ["(default)"])[0]
+    parse_qs(parsed.query).get("authSource", ["(default)"])[0],
 )
 client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
@@ -2456,17 +2450,7 @@ origins = [
     "https://constructionestimator.vercel.app",
     "https://constructionestimator-virid.vercel.app"
 ]
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=origins,
-    allow_origin_regex=r"^https://constructionestimator-[a-z0-9-]+-divijaakunuri\.vercel\.app$",
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
 api_router = APIRouter(prefix="/api")
-app.include_router(api_router)
 # ---------- Models ----------
 class ProjectInputs(BaseModel):
     model_config = ConfigDict(extra="allow")
@@ -4912,6 +4896,24 @@ logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(level
 @app.on_event("shutdown")
 async def shutdown_db_client():
     client.close()
+    
+app.include_router(api_router)
+
+app = CORSMiddleware(
+    app=app,
+    allow_origins=[
+        "http://localhost:3000",
+        "https://constructionestimator.vercel.app",
+        "https://constructionestimator-virid.vercel.app",
+    ],
+    allow_origin_regex=(
+        r"^https://constructionestimator-[a-z0-9-]+-"
+        r"divijaakunuri\.vercel\.app$"
+    ),
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
     
 
