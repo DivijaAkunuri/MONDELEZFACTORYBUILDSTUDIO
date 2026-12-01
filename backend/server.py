@@ -2454,12 +2454,13 @@ app = FastAPI()
 origins = [
     "http://localhost:3000",
     "https://constructionestimator.vercel.app",
+    "https://constructionestimator-virid.vercel.app"
 ]
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origins,
-    allow_origin_regex=r"^https://.*\.vercel\.app$",
+    allow_origin_regex=r"^https://constructionestimator-[a-z0-9-]+-divijaakunuri\.vercel\.app$",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
