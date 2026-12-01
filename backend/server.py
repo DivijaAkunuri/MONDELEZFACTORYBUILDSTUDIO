@@ -2433,6 +2433,13 @@ mongo_url = os.environ['MONGO_URL']
 from urllib.parse import urlparse, parse_qs
 
 parsed = urlparse(mongo_url)
+import hashlib
+
+password_fingerprint = hashlib.sha256(
+    (parsed.password or "").encode()
+).hexdigest()[:12]
+
+print("MONGO_PASSWORD_FINGERPRINT:", password_fingerprint)
 print("MONGO_RUNTIME_USER:", parsed.username)
 print("MONGO_RUNTIME_HOST:", parsed.hostname)
 print(
