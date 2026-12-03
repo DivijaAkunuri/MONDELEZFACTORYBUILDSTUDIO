@@ -865,7 +865,7 @@ export default function CompareOptions() {
             };
         })
         : [];
-    function exportExcel() {
+    function exportExcel() { 
         if (!comparison) return;
 
         const workbook = XLSX.utils.book_new();
