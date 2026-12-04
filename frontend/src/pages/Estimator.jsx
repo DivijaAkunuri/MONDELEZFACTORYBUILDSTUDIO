@@ -337,6 +337,13 @@ export default function Estimator({ initialView = "new-estimate" }) {
   const [editOpen, setEditOpen] = React.useState(false);
 
   React.useEffect(() => {
+    if (initialView === "dashboard") {
+      setStep(5);
+      setActiveTab("breakdown");
+    }
+  }, [initialView]);
+
+  React.useEffect(() => {
     let cancelled = false;
 
     async function loadSavedEstimateCount() {
@@ -724,7 +731,7 @@ export default function Estimator({ initialView = "new-estimate" }) {
               data-testid={TID.unitSelect}
               className="h-9 w-[130px] flex items-center justify-center rounded-md border border-slate-200 bg-white px-3 text-xs text-slate-700"
             >
-              Base Unit: meters
+              Base Unit: Meters
             </div>
 
             <div

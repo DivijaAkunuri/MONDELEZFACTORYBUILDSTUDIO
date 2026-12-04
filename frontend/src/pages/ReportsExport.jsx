@@ -92,16 +92,26 @@ export default function ReportsExport() {
     if (!result) {
         return (
             <div className="min-h-screen bg-slate-50 flex">
+                <Sidebar
+                    result={null}
+                    inputs={inputs}
+                    activeProject={activeProject}
+                    liveRateIndex={null}
+                />
+
                 <div className="flex-1 flex items-center justify-center p-6">
                     <div className="max-w-md text-center bg-white border border-slate-200 rounded-lg p-8 shadow-sm">
                         <FileOutput className="w-10 h-10 text-blue-600 mx-auto mb-4" />
+
                         <h1 className="text-xl font-bold text-slate-900">
                             No Estimate Available
                         </h1>
+
                         <p className="text-sm text-slate-500 mt-2">
                             Please generate an estimate first, then open
                             Reports &amp; Export to view or download it.
                         </p>
+
                         <button
                             type="button"
                             onClick={() => window.history.back()}
@@ -172,13 +182,15 @@ export default function ReportsExport() {
             ? `, ${inputs.location_country}`
             : ""
             }`,
-        builtUp: `${fmtNumber(totals.built_up_area_sqm || 0)} m²`,
+        builtUp: `${fmtNumber(
+            result?.totals?.built_up_area_sqm || 0
+        )} m²`,
         lastSaved: "—",
     };
 
     return (
-        <div className="min-h-screen bg-slate-50 flex">
-            <div>
+        <div className="flex h-screen w-full overflow-hidden bg-slate-50">
+            <div className="h-full flex-shrink-0">
                 <Sidebar
                     result={result}
                     inputs={inputs}

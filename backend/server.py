@@ -2444,6 +2444,264 @@ db = client[os.environ['DB_NAME']]
 
 app = FastAPI()
 
+
+# ==========================================
+# GLOBAL RATE DATABASE INITIALIZATION
+# ==========================================
+
+@app.on_event("startup")
+async def initialize_rate_database():
+
+    # Standard item catalogue
+    await db.rate_catalog.create_index(
+        [("item_code", 1)],
+        unique=True
+    )
+
+    await db.rate_catalog.create_index(
+        [("category", 1), ("item_name", 1)]
+    )
+
+    # Latest validated rates
+    await db.rate_current.create_index(
+        [
+            ("item_code", 1),
+            ("country", 1),
+            ("city", 1),
+            ("location_tier", 1)
+        ],
+        unique=True
+    )
+
+    await db.rate_current.create_index(
+        [("country", 1), ("city", 1), ("category", 1)]
+    )
+
+    await db.rate_current.create_index(
+        [("last_updated", -1)]
+    )
+
+    # Historical price records
+    await db.rate_history.create_index(
+        [
+            ("item_code", 1),
+            ("country", 1),
+            ("city", 1),
+            ("effective_date", -1)
+        ]
+    )
+
+    # External data sources
+    await db.rate_sources.create_index(
+        [("source_id", 1)],
+        unique=True
+    )
+
+    # Automated update logs
+    await db.rate_update_logs.create_index(
+        [("created_at", -1)]
+    )
+    
+    # ==========================================
+    # GLOBAL STANDARD RATE CATALOGUE
+    # ==========================================
+
+    global_rate_catalogue = [
+
+        # ---------- MATERIALS ----------
+        {
+            "item_code": "MAT-CEM-001",
+            "category": "materials",
+            "item_name": "Ordinary Portland Cement",
+            "specification": "OPC 43 Grade",
+            "unit": "MT"
+        },
+        {
+            "item_code": "MAT-CEM-002",
+            "category": "materials",
+            "item_name": "Portland Cement",
+            "specification": "OPC 53 Grade",
+            "unit": "MT"
+        },
+        {
+            "item_code": "MAT-CON-001",
+            "category": "materials",
+            "item_name": "Ready Mix Concrete",
+            "specification": "M25",
+            "unit": "m3"
+        },
+        {
+            "item_code": "MAT-CON-002",
+            "category": "materials",
+            "item_name": "Ready Mix Concrete",
+            "specification": "M30",
+            "unit": "m3"
+        },
+        {
+            "item_code": "MAT-STE-001",
+            "category": "materials",
+            "item_name": "Reinforcement Steel",
+            "specification": "Grade 500",
+            "unit": "MT"
+        },
+        {
+            "item_code": "MAT-STE-002",
+            "category": "materials",
+            "item_name": "Structural Steel",
+            "specification": "Grade S355",
+            "unit": "MT"
+        },
+        {
+            "item_code": "MAT-SAN-001",
+            "category": "materials",
+            "item_name": "Construction Sand",
+            "specification": "Washed Sand",
+            "unit": "m3"
+        },
+        {
+            "item_code": "MAT-AGG-001",
+            "category": "materials",
+            "item_name": "Coarse Aggregate",
+            "specification": "20 mm",
+            "unit": "m3"
+        },
+        {
+            "item_code": "MAT-COP-001",
+            "category": "materials",
+            "item_name": "Copper",
+            "specification": "Refined Copper",
+            "unit": "MT"
+        },
+        {
+            "item_code": "MAT-ALU-001",
+            "category": "materials",
+            "item_name": "Aluminium",
+            "specification": "Primary Aluminium",
+            "unit": "MT"
+        },
+
+        # ---------- LABOUR ----------
+        {
+            "item_code": "LAB-CIV-001",
+            "category": "labour",
+            "item_name": "Civil Mason",
+            "specification": "Skilled Labour",
+            "unit": "man-day"
+        },
+        {
+            "item_code": "LAB-STE-001",
+            "category": "labour",
+            "item_name": "Steel Fixer",
+            "specification": "Skilled Labour",
+            "unit": "man-day"
+        },
+        {
+            "item_code": "LAB-ELE-001",
+            "category": "labour",
+            "item_name": "Electrician",
+            "specification": "Skilled Labour",
+            "unit": "man-day"
+        },
+        {
+            "item_code": "LAB-MEC-001",
+            "category": "labour",
+            "item_name": "Mechanical Fitter",
+            "specification": "Skilled Labour",
+            "unit": "man-day"
+        },
+        {
+            "item_code": "LAB-WEL-001",
+            "category": "labour",
+            "item_name": "Welder",
+            "specification": "Certified Welder",
+            "unit": "man-day"
+        },
+
+        # ---------- EQUIPMENT ----------
+        {
+            "item_code": "EQP-BOI-001",
+            "category": "equipment",
+            "item_name": "Industrial Boiler",
+            "specification": "Steam Boiler",
+            "unit": "unit"
+        },
+        {
+            "item_code": "EQP-CHI-001",
+            "category": "equipment",
+            "item_name": "Industrial Chiller",
+            "specification": "Water Cooled",
+            "unit": "unit"
+        },
+        {
+            "item_code": "EQP-AIR-001",
+            "category": "equipment",
+            "item_name": "Air Compressor",
+            "specification": "Oil Free",
+            "unit": "unit"
+        },
+        {
+            "item_code": "EQP-TRF-001",
+            "category": "equipment",
+            "item_name": "Power Transformer",
+            "specification": "Distribution Transformer",
+            "unit": "unit"
+        },
+        {
+            "item_code": "EQP-CTW-001",
+            "category": "equipment",
+            "item_name": "Cooling Tower",
+            "specification": "Industrial Cooling Tower",
+            "unit": "unit"
+        },
+
+        # ---------- CONSTRUCTION INDICES ----------
+        {
+            "item_code": "IDX-CON-001",
+            "category": "indices",
+            "item_name": "Construction Cost Index",
+            "specification": "National Construction Index",
+            "unit": "index"
+        },
+        {
+            "item_code": "IDX-MAT-001",
+            "category": "indices",
+            "item_name": "Building Material Price Index",
+            "specification": "National Material Index",
+            "unit": "index"
+        },
+        {
+            "item_code": "IDX-LAB-001",
+            "category": "indices",
+            "item_name": "Construction Labour Cost Index",
+            "specification": "National Labour Index",
+            "unit": "index"
+        }
+    ]
+
+    # Insert new catalogue items without overwriting existing records
+    for item in global_rate_catalogue:
+        await db.rate_catalog.update_one(
+            {"item_code": item["item_code"]},
+            {
+                "$setOnInsert": {
+                    **item,
+                    "active": True,
+                    "created_at": datetime.now(timezone.utc).isoformat()
+                }
+            },
+            upsert=True
+        )
+    logging.info("Global Rate Database indexes initialized")
+
+    logging.info(
+        "Global rate catalogue initialized: %s items",
+        len(global_rate_catalogue)
+    )
+
+
+    
+
+
 origins = [
     "http://localhost:3000",
     "https://constructionestimator.vercel.app",
@@ -4822,11 +5080,22 @@ async def save_estimate(payload: Dict[str, Any]):
 
 @api_router.get("/estimator/list")
 async def list_estimates():
-    docs = await db.estimates.find({}, {"_id": 0}).sort("created_at", -1).to_list(50)
-    return [{"id": d["id"], "created_at": d["created_at"],
-             "project_name": d["inputs"].get("project_name", "Unnamed"),
-             "total": d["result"]["totals"]["total_project_cost"]} for d in docs]
+    docs = await db.estimates.find(
+        {},
+        {"_id": 0}
+    ).sort("created_at", -1).to_list(50)
 
+    return [
+        {
+            "id": d["id"],
+            "created_at": d["created_at"],
+            "project_name": d["inputs"].get("project_name", "Unnamed"),
+            "city": d["inputs"].get("location_city", ""),
+            "country": d["inputs"].get("location_country", ""),
+            "total": d["result"]["totals"]["total_project_cost"],
+        }
+        for d in docs
+    ]
 
 
 

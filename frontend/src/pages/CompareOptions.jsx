@@ -135,10 +135,10 @@ function DifferenceCell({ a, b, money = true }) {
             </div>
             <div
                 className={`text-xs ${difference > 0
-                        ? "text-rose-600"
-                        : difference < 0
-                            ? "text-emerald-700"
-                            : "text-slate-400"
+                    ? "text-rose-600"
+                    : difference < 0
+                        ? "text-emerald-700"
+                        : "text-slate-400"
                     }`}
             >
                 {percentage == null
@@ -848,12 +848,12 @@ export default function CompareOptions() {
             const groupA =
                 comparison.resultA.multipliers?.[key] ??
                 comparison.resultA.city_factors?.[key];
-                comparison.resultA.market_factors?.city_relative?.[key];
+            comparison.resultA.market_factors?.city_relative?.[key];
 
             const groupB =
                 comparison.resultB.multipliers?.[key] ??
                 comparison.resultB.city_factors?.[key];
-                comparison.resultB.market_factors?.city_relative?.[key];
+            comparison.resultB.market_factors?.city_relative?.[key];
 
             return {
                 key,
@@ -865,7 +865,7 @@ export default function CompareOptions() {
             };
         })
         : [];
-    function exportExcel() { 
+    function exportExcel() {
         if (!comparison) return;
 
         const workbook = XLSX.utils.book_new();
@@ -1127,6 +1127,64 @@ export default function CompareOptions() {
             setExportingPdf(false);
         }
     }
+    async function handleReportsNavigation() {
+        // 1. If comparison was completed, use Location A.
+        const existingResult =
+            comparison?.resultA ||
+            routeLocation.state?.result ||
+            null;
+
+        const reportInputs =
+            comparison?.inputsA ||
+            routeLocation.state?.inputs ||
+            projectInputs;
+
+        // 2. An existing estimate is available.
+        if (existingResult) {
+            navigate("/reports", {
+                state: {
+                    result: existingResult,
+                    inputs: reportInputs,
+                    currency: "USD",
+                },
+            });
+            return;
+        }
+
+        // 3. No estimate result exists. Calculate the original city.
+        if (!projectInputs || Object.keys(projectInputs).length === 0) {
+            toast.error("Project inputs are not available. Please open your estimate first.");
+            return;
+        }
+
+        try {
+            const baseResult = await calculateFast(projectInputs);
+
+            // Retrieve insights without blocking the report if AI insights fail.
+            const insights = await getInsights(
+                projectInputs,
+                baseResult
+            ).catch((error) => {
+                console.warn("Report insights unavailable:", error);
+                return baseResult?.insights || {};
+            });
+
+            navigate("/reports", {
+                state: {
+                    result: {
+                        ...baseResult,
+                        insights: insights || {},
+                    },
+                    inputs: projectInputs,
+                    currency: "USD",
+                },
+            });
+
+        } catch (error) {
+            console.error("Could not prepare city estimate report:", error);
+            toast.error(getErrorMessage(error));
+        }
+    }
 
     const activeProject = {
         name: projectInputs.project_name || "—",
@@ -1147,6 +1205,16 @@ export default function CompareOptions() {
                 liveRateIndex={
                     routeLocation.state?.result?.live_rate_index
                 }
+                reportsResult={
+                    comparison?.resultA ||
+                    routeLocation.state?.result ||
+                    null
+                }
+                reportsInputs={
+                    comparison?.inputsA ||
+                    projectInputs
+                }
+                onReports={handleReportsNavigation}
                 onDashboard={() => navigate("/dashboard")}
                 onNewEstimate={() => navigate("/")}
                 activeProject={activeProject}

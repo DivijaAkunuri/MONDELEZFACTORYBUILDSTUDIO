@@ -1,4 +1,3 @@
-
 import React from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import {
@@ -31,6 +30,9 @@ export default function Sidebar({
   result,
   inputs,
   liveRateIndex,
+  reportsResult,
+  reportsInputs,
+  onReports,
   onDashboard,
   onNewEstimate,
 }) {
@@ -39,10 +41,12 @@ export default function Sidebar({
 
   const currency = "USD";
 
-  // Use the exact same built-up-area calculation as Wizard.validateAreas()
+  // Match the built-up-area calculation used by Wizard.validateAreas().
   const isWarehouse = inputs?.product_category === "Warehouse";
   const warehouseType = inputs?.fg_warehouse_type || "";
-  const components = inputs?.building_components || [];
+  const components = Array.isArray(inputs?.building_components)
+    ? inputs.building_components
+    : [];
 
   const mainBuildingArea = !isWarehouse
     ? Number(inputs?.length_m || 0) *
@@ -70,10 +74,7 @@ export default function Sidebar({
       : 0;
 
   const totalBuiltUpArea =
-    mainBuildingArea +
-    rmWarehouseArea +
-    chocolateFGArea +
-    bakeryFGArea;
+    mainBuildingArea + rmWarehouseArea + chocolateFGArea + bakeryFGArea;
 
   const active =
     items.find((item) => location.pathname === item.path)?.key ||
@@ -81,10 +82,24 @@ export default function Sidebar({
       ? "dashboard"
       : location.pathname.startsWith("/estimator")
         ? "new-estimate"
-        : "");
+        : location.pathname.startsWith("/compare")
+          ? "compare"
+          : location.pathname.startsWith("/reports")
+            ? "reports"
+            : location.pathname.startsWith("/civil-scope")
+              ? "civil-scope"
+              : location.pathname.startsWith("/utilities-process")
+                ? "utilities-process"
+                : location.pathname.startsWith("/infra-external")
+                  ? "infra-external"
+                  : location.pathname.startsWith("/rates")
+                    ? "rates"
+                    : location.pathname.startsWith("/saved-estimates")
+                      ? "saved-estimates"
+                      : "");
 
   const idx = liveRateIndex || {};
-  const idxPct = idx.delta_pct;
+  const idxPct = Number(idx.delta_pct || 0);
 
   const idxColor =
     idxPct > 0
@@ -95,50 +110,46 @@ export default function Sidebar({
 
   const handleNavigation = (key) => {
     if (key === "new-estimate") {
-      if (onNewEstimate) onNewEstimate();
-      navigate("/estimator");
+      if (onNewEstimate) {
+        onNewEstimate();
+      } else {
+        navigate("/estimator");
+      }
       return;
     }
 
     if (key === "dashboard") {
-      if (onDashboard) onDashboard();
-
-      navigate("/dashboard", {
-        state: { result, inputs, currency },
-      });
-      return;
-    }
-
-    if (key === "civil-scope") {
-      navigate("/civil-scope", {
-        state: { result, inputs, currency },
-      });
-      return;
-    }
-
-    if (key === "infra-external") {
-      navigate("/infra-external", {
-        state: { result, inputs, currency },
-      });
-      return;
-    }
-
-    if (key === "utilities-process") {
-      navigate("/utilities-process", {
-        state: { result, inputs, currency },
-      });
+      if (onDashboard) {
+        onDashboard();
+      } else {
+        navigate("/dashboard", {
+          state: { result, inputs, currency },
+        });
+      }
       return;
     }
 
     if (key === "reports") {
-      navigate("/reports", {
-        state: { result, inputs, currency },
-      });
+      if (onReports) {
+        onReports();
+      } else {
+        navigate("/reports", {
+          state: {
+            result: reportsResult ?? result ?? null,
+            inputs: reportsInputs ?? inputs ?? {},
+            currency,
+          },
+        });
+      }
       return;
     }
 
-    const item = items.find((i) => i.key === key);
-    if (item?.path) navigate(item.path);
+    const item = items.find((entry) => entry.key === key);
+    if (!item?.path) return;
+
+    navigate(item.path, {
+      state: { result, inputs, currency },
+    });
   };
 
   return (
@@ -146,26 +157,40 @@ export default function Sidebar({
       data-testid={TID.sidebar}
       className="sidebar-scroll w-[260px] flex-shrink-0 flex flex-col h-full bg-[#0B1120] text-slate-300 overflow-y-auto"
     >
-      {/* Logo */}
-      <div className="px-5 pt-5 pb-6 border-b border-slate-800/60 flex items-start gap-3">
-        <div className="w-10 h-10 flex items-center justify-center flex-shrink-0">
-          <img
-            src="/factory-logo.png"
-            alt="Factory Logo"
-            className="w-10 h-10 object-contain"
-          />
+      {/* Logo and application name */}
+      <div className="flex-shrink-0 bg-[#0B1120]">
+
+        {/* Gradient only behind logo and company name */}
+        <div className="w-[calc(100%+12px)] -mr-3 px-5 pt-5 pb-4
+                  flex items-center gap-4
+                  bg-gradient-to-br from-white via-indigo-100 to-blue-200">
+
+          <div className="w-10 h-10 flex items-center justify-center flex-shrink-0">
+            <img
+              src="/factory-logo.png"
+              alt="Factory Logo"
+              className="w-10 h-10 object-contain"
+            />
+          </div>
+
+          <div className="min-w-0">
+            <div className="text-slate-900 font-extrabold text-[15px]
+                      leading-tight tracking-tight font-['Manrope']">
+              MONDELEZ FACTORY
+              <br />
+              BUILD STUDIO
+            </div>
+          </div>
+
         </div>
 
-        <div>
-          <div className="text-white font-extrabold text-[15px] leading-tight tracking-tight font-['Manrope']">
-            MONDELEZ FACTORY
-            <br />
-            BUILD STUDIO
-          </div>
-          <div className="text-[11px] text-slate-400 mt-1">
-            Civil | Utilities | Infra | Food Industry
-          </div>
+        {/* Subtitle stays on dark background */}
+        <div className="px-5 pt-2 pb-4 text-[11px] text-slate-400">
+          Civil | Utilities | Infra | Food Industry
         </div>
+
+        <div className="border-b border-slate-800/60" />
+
       </div>
 
       {/* Navigation */}
@@ -176,6 +201,7 @@ export default function Sidebar({
           return (
             <button
               key={key}
+              type="button"
               data-testid={TID.navItem(key)}
               onClick={() => handleNavigation(key)}
               className={`w-full flex items-center gap-3 px-5 py-2.5 text-sm font-medium ${isActive
@@ -191,16 +217,26 @@ export default function Sidebar({
       </nav>
 
       {/* Active Project Card */}
-      <div className="mx-3 mb-3 p-3 rounded-md bg-slate-900/70 border border-slate-800 text-[12px] leading-snug">
+      <div className="mx-3 mb-3 p-3 flex-shrink-0 rounded-md bg-slate-900/70 border border-slate-800 text-[12px] leading-snug">
         <div className="text-slate-500 font-semibold uppercase tracking-wider text-[10px] mb-1">
           Active Project
         </div>
 
         <div className="text-white font-semibold mb-2">
-          {activeProject?.name ?? "—"}
+          {activeProject?.name ?? inputs?.project_name ?? "—"}
         </div>
 
-        <Row label="Location" value={activeProject?.location} />
+        <Row
+          label="Location"
+          value={
+            activeProject?.location ||
+            [inputs?.location_city, inputs?.location_country]
+              .filter(Boolean)
+              .join(", ") ||
+            "—"
+          }
+        />
+
         <Row
           label="Built-up Area (m²)"
           value={
@@ -209,12 +245,13 @@ export default function Sidebar({
               : activeProject?.builtUp ?? "—"
           }
         />
+
         <Row label="Version" value="1.0" />
         <Row label="Last Saved" value={activeProject?.lastSaved ?? "—"} />
       </div>
 
       {/* Units and Currency Card */}
-      <div className="mx-3 mb-3 p-2 rounded-md bg-slate-900/70 border border-slate-800 text-[10px]">
+      <div className="mx-3 mb-3 p-2 flex-shrink-0 rounded-md bg-slate-900/70 border border-slate-800 text-[10px]">
         <Row label="Units" value="All dimensions in metres (m)" />
         <Row label="Currency" value="USD ($)" />
 
@@ -235,7 +272,7 @@ export default function Sidebar({
               </span>
 
               <span className={`font-bold ${idxColor}`}>
-                {idx.material_index?.toFixed(3)} (
+                {Number(idx.material_index).toFixed(3)} (
                 {idxPct >= 0 ? "+" : ""}
                 {idxPct}%)
               </span>

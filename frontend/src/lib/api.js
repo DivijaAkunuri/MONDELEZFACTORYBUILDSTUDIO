@@ -63,3 +63,12 @@ export async function lookupLocation(city) {
   });
   return data;
 }
+// ===============================
+// RATE DATABASE APIs
+// ===============================
+
+export async function getRates(params = {}) {
+  const { data } = await api.get("/rates", { params });
+  return data;
+}
+
